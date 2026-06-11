@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Carey Meetings & Events — World Events Calendar 2026–2027</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: #f4f4f2; color: #1a1a1a; font-size: 14px; line-height: 1.6; padding: 2rem 1rem; }
+    .wrap { max-width: 1100px; margin: 0 auto; }
+
+    /* Header */
+    .page-header { background: #fff; border: 1px solid #e0dfd8; border-radius: 12px; padding: 1.25rem 1.75rem; margin-bottom: 1.25rem; display: flex; align-items: center; gap: 18px; }
+    .page-header img { width: 72px; height: 72px; object-fit: contain; border-radius: 6px; flex-shrink: 0; }
+    .page-header h1 { font-size: 20px; font-weight: 600; color: #0d2b52; margin-bottom: 3px; }
+    .page-header p { font-size: 13px; color: #666; }
+
+    /* Controls */
+    .controls { background: #fff; border: 1px solid #e0dfd8; border-radius: 12px; padding: 1rem 1.75rem; margin-bottom: 1.25rem; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+    .ctrl-group { display: flex; flex-direction: column; gap: 6px; }
+    .ctrl-label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; color: #888; }
+    .year-row, .cat-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .nav-btn { background: #fff; border: 1px solid #d0cfc8; color: #555; padding: 6px 18px; border-radius: 8px; cursor: pointer; font-size: 13px; font-family: inherit; transition: all 0.1s; }
+    .nav-btn:hover { background: #f4f4f2; }
+    .nav-btn.active { background: #0d2b52; color: #fff; border-color: #0d2b52; }
+    .cat-btn { font-size: 12px; padding: 5px 14px; border-radius: 999px; border: 1px solid #d0cfc8; background: #fff; color: #666; cursor: pointer; font-family: inherit; }
+    .cat-btn.active-sports   { background: #185FA5; color: #fff; border-color: #185FA5; }
+    .cat-btn.active-culture  { background: #534AB7; color: #fff; border-color: #534AB7; }
+    .cat-btn.active-politics { background: #993C1D; color: #fff; border-color: #993C1D; }
+    .cat-btn.active-economy  { background: #854F0B; color: #fff; border-color: #854F0B; }
+    .cat-btn.active-tech     { background: #3B6D11; color: #fff; border-color: #3B6D11; }
+
+    /* Calendar */
+    .month-block { background: #fff; border: 1px solid #e0dfd8; border-radius: 12px; margin-bottom: 1rem; overflow: hidden; }
+    .month-hdr { display: flex; align-items: center; justify-content: space-between; padding: 11px 18px; cursor: pointer; background: #f8f7f5; border-bottom: 1px solid #e0dfd8; user-select: none; }
+    .month-hdr h3 { font-size: 14px; font-weight: 600; color: #0d2b52; margin: 0; }
+    .month-hdr .ev-count { font-size: 12px; color: #888; }
+    .month-hdr .chevron { font-size: 16px; color: #aaa; transition: transform 0.2s; display: inline-block; }
+    .month-hdr.collapsed .chevron { transform: rotate(-90deg); }
+    .month-body { overflow-x: auto; }
+    .month-body.hidden { display: none; }
+
+    table { width: 100%; border-collapse: collapse; min-width: 700px; }
+    thead tr { border-bottom: 1px solid #e0dfd8; }
+    thead th { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.07em; color: #888; padding: 8px 12px; text-align: left; white-space: nowrap; }
+    thead th.th-transp { text-align: center; }
+    tbody tr { border-bottom: 1px solid #f0eeea; }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:hover { background: #fafaf8; }
+    td { padding: 9px 12px; vertical-align: middle; }
+    .td-date { color: #666; white-space: nowrap; font-size: 13px; min-width: 64px; }
+    .td-name { font-weight: 500; font-size: 13px; line-height: 1.4; min-width: 180px; }
+    .td-loc  { color: #777; font-size: 12px; min-width: 160px; }
+    .td-cat  { white-space: nowrap; }
+    .td-transp { text-align: center; white-space: nowrap; min-width: 220px; }
+
+    .badge { display: inline-block; font-size: 11px; padding: 2px 9px; border-radius: 999px; font-weight: 500; }
+    .badge-sports   { background: #E6F1FB; color: #0C447C; }
+    .badge-culture  { background: #EEEDFE; color: #3C3489; }
+    .badge-politics { background: #FAECE7; color: #712B13; }
+    .badge-economy  { background: #FAEEDA; color: #633806; }
+    .badge-tech     { background: #EAF3DE; color: #27500A; }
+
+    .transp-toggle { display: inline-flex; border: 1px solid #d0cfc8; border-radius: 8px; overflow: hidden; }
+    .transp-toggle button { background: #fff; border: none; padding: 4px 12px; cursor: pointer; font-size: 12px; font-family: inherit; color: #666; }
+    .transp-toggle button:first-child { border-right: 1px solid #d0cfc8; }
+    .transp-toggle button.sel-yes { background: #E1F5EE; color: #085041; font-weight: 600; }
+    .transp-toggle button.sel-no  { background: #f4f4f2; color: #555; font-weight: 500; }
+
+    .intake-btn { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; color: #185FA5; background: #E6F1FB; border: 1px solid #85B7EB; padding: 4px 10px; border-radius: 6px; cursor: pointer; font-family: inherit; font-weight: 500; margin-left: 8px; }
+    .intake-btn:hover { background: #cde0f5; }
+
+    .empty-msg { padding: 2rem; text-align: center; color: #888; font-size: 13px; }
+
+    /* Modal overlay */
+    .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 1000; align-items: flex-start; justify-content: center; padding: 2rem 1rem; overflow-y: auto; }
+    .modal-overlay.open { display: flex; }
+    .modal-box { background: #f4f4f2; border-radius: 14px; width: 100%; max-width: 720px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 60px rgba(0,0,0,0.25); position: relative; margin: auto; }
+    .modal-close { position: sticky; top: 0; z-index: 10; display: flex; justify-content: flex-end; padding: 12px 16px 0; background: transparent; }
+    .modal-close button { background: #fff; border: 1px solid #d0cfc8; color: #555; padding: 6px 16px; border-radius: 8px; cursor: pointer; font-size: 13px; font-family: inherit; }
+    .modal-close button:hover { background: #f4f4f2; }
+    .modal-inner { padding: 0 1.5rem 2rem; }
+
+    /* ── Intake form styles (scoped inside modal) ── */
+    .if-wrap { max-width: 100%; }
+    .if-header { border-bottom: 0.5px solid #e0dfd8; padding-bottom: 1.25rem; margin-bottom: 1.75rem; display: flex; align-items: center; gap: 20px; }
+    .if-header img { flex-shrink: 0; width: 72px; height: 72px; object-fit: contain; border-radius: 6px; }
+    .if-header h2 { font-size: 18px; font-weight: 500; margin: 0 0 4px; color: #0d2b52; }
+    .if-header p { font-size: 13px; color: #666; margin: 0; }
+    .if-section { background: #fff; border: 1px solid #e0dfd8; border-radius: 12px; padding: 1.25rem 1.5rem; margin-bottom: 1rem; }
+    .if-section-title { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: #888; margin: 0 0 1rem; }
+    .if-field { margin-bottom: 1rem; }
+    .if-field:last-child { margin-bottom: 0; }
+    .if-field label, .if-label { display: block; font-size: 13px; font-weight: 600; color: #555; margin-bottom: 5px; }
+    .if-wrap input[type="text"], .if-wrap input[type="date"], .if-wrap input[type="number"], .if-wrap textarea, .if-wrap select { width: 100%; padding: 9px 12px; border: 1px solid #d0cfc8; border-radius: 8px; font-size: 14px; font-family: inherit; color: #1a1a1a; background: #fff; }
+    .if-wrap input[type="text"]:focus, .if-wrap input[type="date"]:focus, .if-wrap input[type="number"]:focus, .if-wrap textarea:focus, .if-wrap select:focus { outline: none; border-color: #0d2b52; box-shadow: 0 0 0 3px rgba(13,43,82,0.08); }
+    .if-wrap textarea { resize: vertical; min-height: 72px; }
+    .if-wrap select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='2'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 12px center; padding-right: 32px; }
+    .if-two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .if-cb-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 20px; }
+    .if-cb-item { display: flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; padding: 3px 0; }
+    .if-cb-item input[type="checkbox"] { width: 16px; height: 16px; flex-shrink: 0; cursor: pointer; accent-color: #0d2b52; }
+    .if-radio-row { display: flex; gap: 20px; flex-wrap: wrap; margin-top: 4px; }
+    .if-radio-item { display: flex; align-items: center; gap: 7px; font-size: 14px; cursor: pointer; }
+    .if-radio-item input[type="radio"] { width: 16px; height: 16px; cursor: pointer; accent-color: #0d2b52; }
+    .if-conditional { display: none; margin-top: 12px; }
+    .if-conditional.show { display: block; }
+    .if-divider { border: none; border-top: 1px solid #e0dfd8; margin: 1.25rem 0; }
+    .if-help { font-size: 12px; color: #999; margin-top: 4px; }
+    .if-req { color: #c0392b; margin-left: 2px; }
+    .if-badge { display: inline-block; font-size: 11px; font-weight: 500; padding: 2px 9px; border-radius: 999px; margin-left: 8px; background: #e8f0fb; color: #1a5cb8; }
+    .if-airport-card { background: #f8f7f5; border: 1px solid #e0dfd8; border-radius: 8px; padding: 14px 16px; margin-bottom: 12px; }
+    .if-airport-card-hdr { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .if-airport-card-hdr span { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: #888; }
+    .if-remove-btn { background: transparent; border: 1px solid #d0cfc8; color: #888; cursor: pointer; font-size: 13px; padding: 3px 10px; border-radius: 6px; font-family: inherit; }
+    .if-add-btn { width: 100%; background: transparent; border: 1px dashed #b0afa8; color: #666; padding: 9px 14px; border-radius: 8px; cursor: pointer; font-size: 13px; font-family: inherit; margin-top: 4px; }
+    .if-tech-item { border: 1px solid #e0dfd8; border-radius: 8px; padding: 14px 16px; margin-bottom: 8px; background: #fff; }
+    .if-tech-item:last-child { margin-bottom: 0; }
+    .if-tech-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .if-tech-label { font-size: 14px; color: #1a1a1a; flex: 1; }
+    .if-tech-radios { display: flex; gap: 14px; flex-shrink: 0; }
+    .if-tech-detail { margin-top: 12px; }
+    .if-coord-sub { background: #f8f7f5; border: 1px solid #e0dfd8; border-radius: 8px; padding: 14px 16px; display: flex; flex-direction: column; gap: 14px; }
+    .if-coord-row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; }
+    .if-coord-label { font-size: 13px; font-weight: 600; color: #555; min-width: 130px; flex-shrink: 0; }
+    .if-coord-count { width: 90px !important; }
+    .if-submit-row { display: flex; justify-content: flex-end; gap: 12px; margin-top: 1.5rem; }
+    .if-btn-secondary { background: #fff; border: 1px solid #d0cfc8; color: #555; padding: 10px 22px; border-radius: 8px; cursor: pointer; font-size: 14px; font-family: inherit; }
+    .if-btn-primary { background: #0d2b52; color: #fff; border: none; padding: 10px 26px; border-radius: 8px; cursor: pointer; font-size: 14px; font-weight: 600; font-family: inherit; }
+    .if-btn-primary:hover { background: #163d73; }
+
+    @media print { body { background: #fff; padding: 0; } .month-body.hidden { display: block !important; } .modal-overlay { display: none !important; } }
+  </style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- Page header -->
+  <div class="page-header">
+    <img src="data:image/jpeg;base64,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" alt="Carey International">
+    <div>
+      <h1>World Events Calendar &mdash; 2026 &amp; 2027</h1>
+      <p>Carey Meetings &amp; Events &nbsp;&bull;&nbsp; Track major global events and manage transportation intake</p>
+    </div>
+  </div>
+
+  <!-- Controls -->
+  <div class="controls">
+    <div class="ctrl-group">
+      <div class="ctrl-label">Year</div>
+      <div class="year-row">
+        <button class="nav-btn active" onclick="setYear(2026)" id="btn2026">2026</button>
+        <button class="nav-btn" onclick="setYear(2027)" id="btn2027">2027</button>
+        <button class="nav-btn" onclick="setYear('all')" id="btnall">All years</button>
+      </div>
+    </div>
+    <div class="ctrl-group">
+      <div class="ctrl-label">Category</div>
+      <div class="cat-row" id="cat-filters"></div>
+    </div>
+  </div>
+
+  <!-- Calendar body -->
+  <div id="cal-body"></div>
+
+</div>
+
+<!-- ══════════════════════════════════════════
+     INTAKE FORM MODAL
+══════════════════════════════════════════ -->
+<div class="modal-overlay" id="intake-modal" onclick="closeModalOutside(event)">
+  <div class="modal-box" id="modal-box">
+    <div class="modal-close"><button onclick="closeModal()">&#x2715; Close</button></div>
+    <div class="modal-inner">
+      <div class="if-wrap">
+
+        <div class="if-header">
+          <img src="data:image/jpeg;base64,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" alt="Carey International">
+          <div>
+            <h2>Meetings &amp; Events &mdash; Event Intake</h2>
+            <p>Complete all required fields before submitting. Fields marked <span style="color:#c0392b">*</span> are required.</p>
+          </div>
+        </div>
+
+        <!-- 1. Event Overview -->
+        <div class="if-section">
+          <div class="if-section-title">Event Overview</div>
+          <div class="if-field"><label>Event name <span class="if-req">*</span></label><input type="text" placeholder="e.g. USGA US Open 2026 &mdash; Client Transportation" id="if-eventname"></div>
+          <div class="if-two-col">
+            <div class="if-field"><label>Event start date <span class="if-req">*</span></label><input type="date"></div>
+            <div class="if-field"><label>Event end date <span class="if-req">*</span></label><input type="date"></div>
+          </div>
+          <div class="if-field"><label>Event location / city <span class="if-req">*</span></label><input type="text" placeholder="City, State"></div>
+          <div class="if-field"><label>Client / account name</label><input type="text" placeholder="Client or company name"></div>
+          <div class="if-field"><label>Primary Carey contact <span class="if-req">*</span></label><input type="text" placeholder="Name, title"></div>
+        </div>
+
+        <!-- 2. Service Type -->
+        <div class="if-section">
+          <div class="if-section-title">How to Service the Event <span class="if-badge">select all that apply</span></div>
+          <div class="if-cb-grid">
+            <label class="if-cb-item"><input type="checkbox"> Subsidiary</label>
+            <label class="if-cb-item"><input type="checkbox"> Franchise</label>
+            <label class="if-cb-item"><input type="checkbox"> Alliance partner</label>
+            <label class="if-cb-item"><input type="checkbox"> Farm out</label>
+            <label class="if-cb-item"><input type="checkbox"> Courtesy fleet</label>
+            <label class="if-cb-item"><input type="checkbox"> Rental vehicle</label>
+            <label class="if-cb-item"><input type="checkbox"> Driver only</label>
+          </div>
+          <div class="if-field" style="margin-top:14px;margin-bottom:0;"><label>Notes on service arrangement</label><textarea placeholder="Partner name, vendor contact, or any special arrangement details..."></textarea></div>
+        </div>
+
+        <!-- 3. Airport Transportation -->
+        <div class="if-section">
+          <div class="if-section-title">Airport Transportation</div>
+          <div class="if-field">
+            <label>Will transportation involve airport pick-ups or drop-offs? <span class="if-req">*</span></label>
+            <div class="if-radio-row">
+              <label class="if-radio-item"><input type="radio" name="if-airport" value="yes" onchange="ifToggle('if-airport-detail','show')"> Yes</label>
+              <label class="if-radio-item"><input type="radio" name="if-airport" value="no" onchange="ifToggle('if-airport-detail','')"> No</label>
+            </div>
+          </div>
+          <div class="if-conditional" id="if-airport-detail">
+            <label class="if-label" style="margin-bottom:10px;">Airport details <span class="if-req">*</span></label>
+            <div id="if-airport-list">
+              <div class="if-airport-card">
+                <div class="if-airport-card-hdr"><span>Airport 1</span><button class="if-remove-btn" onclick="ifRemoveAirport(this)">Remove</button></div>
+                <div class="if-field"><label>Airport name</label><input type="text" placeholder="e.g. Philadelphia International Airport"></div>
+                <div class="if-field"><label>IATA code</label><input type="text" placeholder="e.g. PHL" style="width:120px;"></div>
+                <div class="if-field"><label>Airport permit required?</label><div class="if-radio-row"><label class="if-radio-item"><input type="radio" name="if-apermit_1" value="yes"> Yes</label><label class="if-radio-item"><input type="radio" name="if-apermit_1" value="no"> No</label><label class="if-radio-item"><input type="radio" name="if-apermit_1" value="tbd"> TBD</label></div></div>
+                <div class="if-field" style="margin-bottom:0;"><label>Airport greeter required?</label><div class="if-radio-row"><label class="if-radio-item"><input type="radio" name="if-greeter_1" value="yes" onchange="ifShowGreeter(this)"> Yes</label><label class="if-radio-item"><input type="radio" name="if-greeter_1" value="no" onchange="ifHideGreeter(this)"> No</label></div><div class="if-conditional" id="if-greeter-detail-1"><textarea placeholder="Greeter name, badge requirements, meet-and-greet instructions, signage needs..."></textarea></div></div>
+              </div>
+            </div>
+            <button class="if-add-btn" onclick="ifAddAirport()">+ Add another airport</button>
+          </div>
+        </div>
+
+        <!-- 4. Technical & Operational Needs -->
+        <div class="if-section">
+          <div class="if-section-title">Technical &amp; Operational Needs</div>
+          <div class="if-tech-item">
+            <div class="if-tech-row"><span class="if-tech-label">Carey office set up on location required?</span><div class="if-tech-radios"><label class="if-radio-item"><input type="radio" name="if-office" value="yes" onchange="ifToggle('if-office-detail','show')"> Yes</label><label class="if-radio-item"><input type="radio" name="if-office" value="no" onchange="ifToggle('if-office-detail','')"> No</label></div></div>
+            <div class="if-conditional if-tech-detail" id="if-office-detail"><textarea placeholder="Space requirements, equipment needs, on-site hours, staffing..."></textarea></div>
+          </div>
+          <div class="if-tech-item">
+            <div class="if-tech-row"><span class="if-tech-label">Chauffeur training required?</span><div class="if-tech-radios"><label class="if-radio-item"><input type="radio" name="if-training" value="yes" onchange="ifToggle('if-training-detail','show')"> Yes</label><label class="if-radio-item"><input type="radio" name="if-training" value="no" onchange="ifToggle('if-training-detail','')"> No</label></div></div>
+            <div class="if-conditional if-tech-detail" id="if-training-detail"><textarea placeholder="Training scope, location, timing, number of chauffeurs..."></textarea></div>
+          </div>
+          <div class="if-tech-item">
+            <div class="if-tech-row"><span class="if-tech-label">Carey coordinator required to manage transportation?</span><div class="if-tech-radios"><label class="if-radio-item"><input type="radio" name="if-coordinator" value="yes" onchange="ifToggle('if-coordinator-detail','show')"> Yes</label><label class="if-radio-item"><input type="radio" name="if-coordinator" value="no" onchange="ifToggle('if-coordinator-detail','')"> No</label></div></div>
+            <div class="if-conditional if-tech-detail" id="if-coordinator-detail">
+              <div class="if-coord-sub">
+                <div class="if-coord-row"><span class="if-coord-label">Coordinator type</span><div class="if-radio-row"><label class="if-radio-item"><input type="radio" name="if-coord-type" value="onsite"> On site</label><label class="if-radio-item"><input type="radio" name="if-coord-type" value="offsite"> Off site</label><label class="if-radio-item"><input type="radio" name="if-coord-type" value="both"> Both</label></div></div>
+                <div class="if-coord-row"><span class="if-coord-label">Number required</span><input class="if-coord-count" type="number" min="1" step="1" placeholder="e.g. 2"></div>
+                <div><label class="if-label">Additional coordinator notes</label><textarea placeholder="Reporting structure, hours of coverage, responsibilities..."></textarea></div>
+              </div>
+            </div>
+          </div>
+          <div class="if-tech-item">
+            <div class="if-tech-row"><span class="if-tech-label">Farm out agreement required?</span><div class="if-tech-radios"><label class="if-radio-item"><input type="radio" name="if-farmout" value="yes" onchange="ifToggle('if-farmout-detail','show')"> Yes</label><label class="if-radio-item"><input type="radio" name="if-farmout" value="no" onchange="ifToggle('if-farmout-detail','')"> No</label><label class="if-radio-item"><input type="radio" name="if-farmout" value="tbd"> TBD</label></div></div>
+            <div class="if-conditional if-tech-detail" id="if-farmout-detail"><textarea placeholder="Vendor name, agreement type, scope, estimated volume..."></textarea></div>
+          </div>
+        </div>
+
+        <!-- 5. Permitting -->
+        <div class="if-section">
+          <div class="if-section-title">Permitting</div>
+          <div class="if-field">
+            <label>Will the event require a special transportation permit? <span class="if-req">*</span></label>
+            <div class="if-radio-row">
+              <label class="if-radio-item"><input type="radio" name="if-permit" value="yes" onchange="ifToggle('if-permit-detail','show')"> Yes</label>
+              <label class="if-radio-item"><input type="radio" name="if-permit" value="no" onchange="ifToggle('if-permit-detail','')"> No</label>
+              <label class="if-radio-item"><input type="radio" name="if-permit" value="unknown" onchange="ifToggle('if-permit-detail','')"> Unknown / TBD</label>
+            </div>
+          </div>
+          <div class="if-conditional" id="if-permit-detail"><label class="if-label">Permit details</label><textarea placeholder="Jurisdiction, permit type, issuing authority..."></textarea></div>
+          <hr class="if-divider">
+          <div class="if-field" style="margin-bottom:0;">
+            <label>Will the client reimburse Carey for permitting or legal work costs? <span class="if-req">*</span></label>
+            <div class="if-radio-row">
+              <label class="if-radio-item"><input type="radio" name="if-reimburse" value="yes" onchange="ifToggle('if-reimburse-detail','show')"> Yes</label>
+              <label class="if-radio-item"><input type="radio" name="if-reimburse" value="no" onchange="ifToggle('if-reimburse-detail','')"> No</label>
+              <label class="if-radio-item"><input type="radio" name="if-reimburse" value="partial" onchange="ifToggle('if-reimburse-detail','show')"> Partial / TBD</label>
+            </div>
+            <div class="if-conditional" id="if-reimburse-detail"><textarea placeholder="Describe reimbursable scope, amounts, or conditions..."></textarea></div>
+          </div>
+        </div>
+
+        <!-- 6. Statement of Work -->
+        <div class="if-section">
+          <div class="if-section-title">Statement of Work</div>
+          <div class="if-field" style="margin-bottom:0;">
+            <label>Describe the scope of transportation services <span class="if-req">*</span></label>
+            <textarea style="min-height:100px;" placeholder="Vehicle types, trip counts, daily schedule, special requirements, VIP handling..."></textarea>
+            <p class="if-help">Be specific &mdash; this will inform the agreement and billing.</p>
+          </div>
+        </div>
+
+        <!-- 7. Insurance -->
+        <div class="if-section">
+          <div class="if-section-title">Insurance Requirements</div>
+          <div class="if-field"><label>Client-specified insurance requirements</label><textarea placeholder="Coverage types, minimum limits, additional insured requirements, certificate requests..."></textarea></div>
+          <div class="if-field" style="margin-bottom:0;">
+            <label>Certificate of insurance required?</label>
+            <div class="if-radio-row">
+              <label class="if-radio-item"><input type="radio" name="if-coi" value="yes"> Yes</label>
+              <label class="if-radio-item"><input type="radio" name="if-coi" value="no"> No</label>
+              <label class="if-radio-item"><input type="radio" name="if-coi" value="tbd"> TBD</label>
+            </div>
+          </div>
+        </div>
+
+        <!-- 8. Financials -->
+        <div class="if-section">
+          <div class="if-section-title">Financials &amp; Billing</div>
+          <div class="if-two-col">
+            <div class="if-field"><label>Anticipated revenue ($) <span class="if-req">*</span></label><input type="number" placeholder="0.00" min="0" step="0.01"></div>
+            <div class="if-field"><label>Revenue confidence</label><select><option value="">— Select —</option><option>Confirmed</option><option>Estimated</option><option>Pending client approval</option></select></div>
+          </div>
+          <hr class="if-divider">
+          <div class="if-field">
+            <label>Will a deposit be collected? <span class="if-req">*</span></label>
+            <div class="if-radio-row">
+              <label class="if-radio-item"><input type="radio" name="if-deposit" value="yes" onchange="ifToggle('if-deposit-detail','show')"> Yes</label>
+              <label class="if-radio-item"><input type="radio" name="if-deposit" value="no" onchange="ifToggle('if-deposit-detail','')"> No</label>
+            </div>
+          </div>
+          <div class="if-conditional" id="if-deposit-detail">
+            <div class="if-two-col">
+              <div class="if-field"><label>Deposit amount ($)</label><input type="number" placeholder="0.00" min="0" step="0.01"></div>
+              <div class="if-field"><label>Deposit due date</label><input type="date"></div>
+            </div>
+          </div>
+          <hr class="if-divider">
+          <div class="if-two-col">
+            <div class="if-field"><label>Invoice due date <span class="if-req">*</span></label><input type="date"></div>
+            <div class="if-field"><label>Expected payment receipt date</label><input type="date"></div>
+          </div>
+          <div class="if-field" style="margin-bottom:0;"><label>Payment terms / notes</label><textarea placeholder="Net 30, wire transfer, credit card on file, etc."></textarea></div>
+        </div>
+
+        <!-- 9. Internal Notes -->
+        <div class="if-section">
+          <div class="if-section-title">Internal Notes</div>
+          <div class="if-field" style="margin-bottom:0;"><label>Additional notes or flags for the team</label><textarea placeholder="Client sensitivities, coordination flags, follow-up items..."></textarea></div>
+        </div>
+
+        <div class="if-submit-row">
+          <button class="if-btn-secondary" onclick="ifClearForm()">Clear form</button>
+          <button class="if-btn-primary" onclick="ifSubmitForm()">Submit Intake</button>
+        </div>
+
+      </div><!-- end if-wrap -->
+    </div><!-- end modal-inner -->
+  </div><!-- end modal-box -->
+</div><!-- end modal-overlay -->
+
+<script>
+var CATS = [
+  {id:'sports',   label:'Sports',            badge:'badge-sports',   active:'active-sports'},
+  {id:'culture',  label:'Arts & culture',    badge:'badge-culture',  active:'active-culture'},
+  {id:'politics', label:'Politics & summits',badge:'badge-politics', active:'active-politics'},
+  {id:'economy',  label:'Business & economy',badge:'badge-economy',  active:'active-economy'},
+  {id:'tech',     label:'Technology',        badge:'badge-tech',     active:'active-tech'},
+];
+
+var EVENTS = [
+  {d:'2026-06-11',n:'G7 Summit',l:'Kananaskis, Canada',c:'politics'},
+  {d:'2026-06-12',n:'FIFA World Cup 2026 opens',l:'USA / Canada / Mexico',c:'sports'},
+  {d:'2026-06-21',n:'US Open Golf Championship begins',l:'TBD, USA',c:'sports'},
+  {d:'2026-06-22',n:'Glastonbury Festival opens',l:'Somerset, UK',c:'culture'},
+  {d:'2026-07-06',n:'Tour de France begins',l:'France',c:'sports'},
+  {d:'2026-07-08',n:'MIPIM Asia Summit',l:'Hong Kong',c:'economy'},
+  {d:'2026-07-13',n:'FIFA World Cup Final',l:'MetLife Stadium, NJ, USA',c:'sports'},
+  {d:'2026-07-17',n:'World Emoji Day',l:'Global / Tech',c:'tech'},
+  {d:'2026-07-19',n:'The Open Championship (Golf)',l:'Royal Birkdale, UK',c:'sports'},
+  {d:'2026-07-27',n:'World Athletics Championships begin',l:'Tokyo, Japan',c:'sports'},
+  {d:'2026-08-01',n:'World Wide Web Day',l:'Global',c:'tech'},
+  {d:'2026-08-16',n:'Edinburgh Festival Fringe opens',l:'Edinburgh, Scotland',c:'culture'},
+  {d:'2026-08-24',n:'Gamescom opens',l:'Cologne, Germany',c:'tech'},
+  {d:'2026-08-27',n:'Venice Film Festival opens',l:'Venice, Italy',c:'culture'},
+  {d:'2026-08-28',n:'US Open Tennis begins',l:'New York, USA',c:'sports'},
+  {d:'2026-09-01',n:'African Union Summit',l:'Addis Ababa, Ethiopia',c:'politics'},
+  {d:'2026-09-12',n:'Apple product event (anticipated)',l:'Cupertino, USA',c:'tech'},
+  {d:'2026-09-19',n:'UN General Assembly high-level week',l:'New York, USA',c:'politics'},
+  {d:'2026-09-22',n:'New York Fashion Week closes',l:'New York, USA',c:'culture'},
+  {d:'2026-10-05',n:'Oktoberfest closes',l:'Munich, Germany',c:'culture'},
+  {d:'2026-10-20',n:'IMF / World Bank Annual Meetings',l:'Washington DC, USA',c:'economy'},
+  {d:'2026-10-24',n:'United Nations Day',l:'Global',c:'politics'},
+  {d:'2026-10-25',n:'Rugby League World Cup Final (anticipated)',l:'TBD',c:'sports'},
+  {d:'2026-11-07',n:'Formula 1 \u2014 Brazilian Grand Prix',l:'S\u00e3o Paulo, Brazil',c:'sports'},
+  {d:'2026-11-11',n:'Singles Day (11.11) shopping event',l:'China / Global',c:'economy'},
+  {d:'2026-11-15',n:'G20 Summit',l:'TBD',c:'politics'},
+  {d:'2026-11-19',n:'ICC Cricket World Cup Final (anticipated)',l:'TBD',c:'sports'},
+  {d:'2026-11-27',n:'Black Friday',l:'Global',c:'economy'},
+  {d:'2026-11-29',n:'COP32 Climate Summit',l:'TBD',c:'politics'},
+  {d:'2026-12-10',n:'Nobel Prize Ceremony',l:'Stockholm & Oslo',c:'culture'},
+  {d:'2026-12-10',n:'Human Rights Day',l:'Global',c:'politics'},
+  {d:'2026-12-31',n:"New Year's Eve global celebrations",l:'Global',c:'culture'},
+  {d:'2027-01-20',n:'World Economic Forum \u2014 Davos',l:'Davos, Switzerland',c:'economy'},
+  {d:'2027-02-07',n:'Super Bowl LXI',l:'TBD, USA',c:'sports'},
+  {d:'2027-02-18',n:'NBA All-Star Weekend',l:'TBD, USA',c:'sports'},
+  {d:'2027-02-28',n:'Oscars \u2014 Academy Awards',l:'Los Angeles, USA',c:'culture'},
+  {d:'2027-03-17',n:"St. Patrick's Day global celebrations",l:'Global',c:'culture'},
+  {d:'2027-03-25',n:'Holi festival',l:'India & Global',c:'culture'},
+  {d:'2027-04-14',n:'Masters Golf Tournament begins',l:'Augusta, USA',c:'sports'},
+  {d:'2027-04-23',n:'World Book Day',l:'Global',c:'culture'},
+  {d:'2027-04-28',n:'Cannes Film Festival opens',l:'Cannes, France',c:'culture'},
+  {d:'2027-05-09',n:'Europe Day',l:'European Union',c:'politics'},
+  {d:'2027-05-15',n:'Cannes Film Festival closes',l:'Cannes, France',c:'culture'},
+  {d:'2027-05-17',n:'World Telecommunication Day',l:'Global',c:'tech'},
+  {d:'2027-05-26',n:'Champions League Final (anticipated)',l:'TBD, Europe',c:'sports'},
+  {d:'2027-05-30',n:'Indianapolis 500',l:'Indianapolis, USA',c:'sports'},
+  {d:'2027-06-21',n:'Glastonbury Festival opens',l:'Somerset, UK',c:'culture'},
+  {d:'2027-07-05',n:'Tour de France begins',l:'France',c:'sports'},
+  {d:'2027-07-10',n:'Wimbledon Final (anticipated)',l:'London, UK',c:'sports'},
+  {d:'2027-07-17',n:'International Justice Day',l:'Global',c:'politics'},
+  {d:'2027-07-22',n:'Total Solar Eclipse \u2014 path of totality',l:'Southeast Asia & Pacific',c:'tech'},
+  {d:'2027-08-17',n:'Edinburgh Festival Fringe opens',l:'Edinburgh, Scotland',c:'culture'},
+  {d:'2027-08-26',n:'Venice Film Festival opens',l:'Venice, Italy',c:'culture'},
+  {d:'2027-09-01',n:'World Summit on Sustainable Development',l:'TBD',c:'politics'},
+  {d:'2027-09-19',n:'UN General Assembly High-Level Week',l:'New York, USA',c:'politics'},
+  {d:'2027-10-24',n:'United Nations Day',l:'Global',c:'politics'},
+  {d:'2027-11-14',n:'G20 Summit (anticipated)',l:'TBD',c:'politics'},
+  {d:'2027-11-26',n:'Black Friday',l:'Global',c:'economy'},
+  {d:'2027-12-10',n:'Nobel Prize Ceremony',l:'Stockholm & Oslo',c:'culture'},
+  {d:'2027-12-10',n:'Human Rights Day',l:'Global',c:'politics'},
+  {d:'2027-12-31',n:"New Year's Eve global celebrations",l:'Global',c:'culture'},
+];
+
+var MONTH_NAMES = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+var activeCats = new Set(CATS.map(function(c){return c.id;}));
+var activeYear = 2026;
+var transpState = {};
+var ifAirportCount = 1;
+
+/* ── Calendar logic ── */
+function evKey(e){ return e.d+'||'+e.n.replace(/[^a-z0-9]/gi,'_'); }
+
+function catFor(id){ for(var i=0;i<CATS.length;i++) if(CATS[i].id===id) return CATS[i]; return null; }
+
+function buildFilters(){
+  var div = document.getElementById('cat-filters'); div.innerHTML='';
+  CATS.forEach(function(cat){
+    var btn=document.createElement('button');
+    btn.className='cat-btn '+cat.active; btn.textContent=cat.label; btn.id='catbtn-'+cat.id;
+    btn.onclick=function(){
+      if(activeCats.has(cat.id)){ activeCats.delete(cat.id); btn.className='cat-btn'; }
+      else { activeCats.add(cat.id); btn.className='cat-btn '+cat.active; }
+      render();
+    };
+    div.appendChild(btn);
+  });
+}
+
+function setYear(y){
+  activeYear=y;
+  ['2026','2027','all'].forEach(function(id){
+    var b=document.getElementById('btn'+id);
+    if(b) b.className=(String(activeYear)===String(id)||(activeYear==='all'&&id==='all'))?'nav-btn active':'nav-btn';
+  });
+  render();
+}
+
+function setTransp(key,val){ transpState[key]=val; render(); }
+
+function toggleMonth(id){
+  var body=document.getElementById('mb-'+id); var hdr=document.getElementById('mh-'+id);
+  if(!body||!hdr) return;
+  var hidden=body.classList.toggle('hidden');
+  if(hidden) hdr.classList.add('collapsed'); else hdr.classList.remove('collapsed');
+}
+
+function render(){
+  var body=document.getElementById('cal-body');
+  var filtered=EVENTS.filter(function(e){
+    var yr=parseInt(e.d.split('-')[0]);
+    if(activeYear!=='all'&&yr!==activeYear) return false;
+    return activeCats.has(e.c);
+  });
+  var byMonth={};
+  filtered.forEach(function(e){ var p=e.d.split('-'); var k=p[0]+'-'+p[1]; if(!byMonth[k]) byMonth[k]=[]; byMonth[k].push(e); });
+  var keys=Object.keys(byMonth).sort();
+  if(keys.length===0){ body.innerHTML='<div class="empty-msg">No events match the selected filters.</div>'; return; }
+  var html='';
+  keys.forEach(function(monthKey,idx){
+    var evs=byMonth[monthKey].sort(function(a,b){return a.d<b.d?-1:1;});
+    var p=monthKey.split('-'); var mLabel=MONTH_NAMES[parseInt(p[1])-1]+' '+p[0]; var mid='month-'+idx;
+    html+='<div class="month-block">';
+    html+='<div class="month-hdr" id="mh-'+mid+'" onclick="toggleMonth(\'\''+mid+'\'\')">';
+    html+='<h3>'+mLabel+'</h3><span style="display:flex;align-items:center;gap:12px;"><span class="ev-count">'+evs.length+' event'+(evs.length!==1?'s':'')+'</span><span class="chevron">&#8964;</span></span></div>';
+    html+='<div class="month-body" id="mb-'+mid+'">';
+    html+='<table><thead><tr><th>Date</th><th>Event</th><th>Location</th><th>Category</th><th class="th-transp">Transportation required?</th></tr></thead><tbody>';
+    evs.forEach(function(e){
+      var cat=catFor(e.c); var dp=e.d.split('-'); var dLabel=MONTH_NAMES[parseInt(dp[1])-1].slice(0,3)+' '+parseInt(dp[2]);
+      var key=evKey(e); var state=transpState[key]||'none';
+      var yc=state==='yes'?'sel-yes':''; var nc=state==='no'?'sel-no':'';
+      var safeKey=key.replace(/\'/g,"\\'");
+      var tc='<div style="display:inline-flex;align-items:center;"><div class="transp-toggle"><button class="'+yc+'" onclick="setTransp(\'\''+safeKey+'\'\',\'\'yes\'\')"  >Yes</button><button class="'+nc+'" onclick="setTransp(\'\''+safeKey+'\'\',\'\'no\'\')" >No</button></div>';
+      if(state==='yes') tc+='<button class="intake-btn" onclick="window.open(\'https://taynishawilliams-cpu.github.io/carey-intake-form/\',\'_blank\')" ><svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg> Intake Form</button>';
+      tc+='</div>';
+      html+='<tr><td class="td-date">'+dLabel+'</td><td class="td-name">'+e.n+'</td><td class="td-loc"><svg xmlns="http://www.w3.org/2000/svg" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-1px;margin-right:3px;"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg>'+e.l+'</td><td class="td-cat"><span class="badge '+cat.badge+'">'+cat.label+'</span></td><td class="td-transp">'+tc+'</td></tr>';
+    });
+    html+='</tbody></table></div></div>';
+  });
+  body.innerHTML=html;
+}
+
+/* ── Modal ── */
+function openModal(eventName){
+  var el=document.getElementById('if-eventname');
+  if(el && eventName) el.value=eventName;
+  document.getElementById('intake-modal').classList.add('open');
+  document.body.style.overflow='hidden';
+}
+function closeModal(){ document.getElementById('intake-modal').classList.remove('open'); document.body.style.overflow=''; }
+function closeModalOutside(e){ if(e.target===document.getElementById('intake-modal')) closeModal(); }
+
+/* ── Intake form logic ── */
+function ifToggle(id,cls){ var el=document.getElementById(id); if(!el) return; el.className='if-conditional'+(cls?' '+cls:''); }
+function ifShowGreeter(radio){ var c=radio.closest('.if-airport-card'); var d=c.querySelector('[id^="if-greeter-detail"]'); if(d) d.className='if-conditional show'; }
+function ifHideGreeter(radio){ var c=radio.closest('.if-airport-card'); var d=c.querySelector('[id^="if-greeter-detail"]'); if(d) d.className='if-conditional'; }
+
+function ifAddAirport(){
+  ifAirportCount++;
+  var n=ifAirportCount;
+  var list=document.getElementById('if-airport-list');
+  var card=document.createElement('div'); card.className='if-airport-card';
+  card.innerHTML='<div class="if-airport-card-hdr"><span>Airport '+n+'</span><button class="if-remove-btn" onclick="ifRemoveAirport(this)">Remove</button></div>'+
+    '<div class="if-field"><label>Airport name</label><input type="text" placeholder="e.g. Los Angeles International Airport"></div>'+
+    '<div class="if-field"><label>IATA code</label><input type="text" placeholder="e.g. LAX" style="width:120px;"></div>'+
+    '<div class="if-field"><label>Airport permit required?</label><div class="if-radio-row"><label class="if-radio-item"><input type="radio" name="if-apermit_'+n+'" value="yes"> Yes</label><label class="if-radio-item"><input type="radio" name="if-apermit_'+n+'" value="no"> No</label><label class="if-radio-item"><input type="radio" name="if-apermit_'+n+'" value="tbd"> TBD</label></div></div>'+
+    '<div class="if-field" style="margin-bottom:0;"><label>Airport greeter required?</label><div class="if-radio-row"><label class="if-radio-item"><input type="radio" name="if-greeter_'+n+'" value="yes" onchange="ifShowGreeter(this)"> Yes</label><label class="if-radio-item"><input type="radio" name="if-greeter_'+n+'" value="no" onchange="ifHideGreeter(this)"> No</label></div><div class="if-conditional" id="if-greeter-detail-'+n+'"><textarea placeholder="Greeter details..."></textarea></div></div>';
+  list.appendChild(card);
+}
+
+function ifRemoveAirport(btn){
+  var list=document.getElementById('if-airport-list');
+  if(list.children.length>1){ btn.closest('.if-airport-card').remove(); var cards=list.querySelectorAll('.if-airport-card'); cards.forEach(function(c,i){ c.querySelector('.if-airport-card-hdr span').textContent='Airport '+(i+1); }); }
+}
+
+function ifClearForm(){
+  if(confirm('Clear all form fields?')){ 
+    document.querySelectorAll('.if-wrap input[type="text"], .if-wrap input[type="date"], .if-wrap input[type="number"], .if-wrap textarea, .if-wrap select').forEach(function(el){ el.value=''; });
+    document.querySelectorAll('.if-wrap input[type="checkbox"], .if-wrap input[type="radio"]').forEach(function(el){ el.checked=false; });
+    document.querySelectorAll('.if-conditional').forEach(function(el){ el.className='if-conditional'; });
+    var list=document.getElementById('if-airport-list'); while(list.children.length>1) list.lastChild.remove();
+    ifAirportCount=1;
+  }
+}
+
+function ifSubmitForm(){
+  var nm=document.getElementById('if-eventname');
+  var eventName=nm?nm.value.trim():'';
+  if(!eventName){ alert('Please enter an event name before submitting.'); return; }
+  alert('Intake form submitted for: '+eventName+'\n\nThank you — the Carey Meetings & Events team will follow up shortly.');
+  closeModal();
+}
+
+buildFilters();
+render();
+</script>
+</body>
+</html>
